@@ -1,1 +1,4 @@
-# Standard library only. Python 3.10+.
+streamlit>=1.35,<2
+plotly>=5.20,<7
+pandas>=2.0,<3
+# Optional generative-AI feature: pip install openai
