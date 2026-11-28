@@ -1,0 +1,15 @@
+{
+  "records": 421570,
+  "stores": 45,
+  "departments": 81,
+  "weeks": 143,
+  "net_sales_cents": 673721898711,
+  "negative_rows": 1285,
+  "start_date": "2010-02-05",
+  "end_date": "2012-10-26",
+  "holiday_sales_cents": 50529955156,
+  "nonholiday_sales_cents": 623191943555,
+  "top_store": 20,
+  "top_store_sales_cents": 30139779246,
+  "data_grain": "store-department-week; signed sales may be negative"
+}

@@ -1,0 +1,27 @@
+name: Data quality and analytics CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download original historical source data
+        run: python scripts/download_data.py
+      - name: Build warehouse
+        run: python scripts/build_warehouse.py
+      - name: Run quality checks
+        run: python -m unittest discover -s tests -v
+      - name: Export Power BI data tables
+        run: python scripts/export_powerbi.py
+      - name: Install dashboard dependencies
+        run: python -m pip install -r requirements-dashboard.txt
+      - name: Dashboard smoke test
+        run: |
+          python -c 'from streamlit.testing.v1 import AppTest; t=AppTest.from_file("app.py", default_timeout=45).run(); assert len(t.exception)==0, [x.message for x in t.exception]; assert len(t.metric)==5'

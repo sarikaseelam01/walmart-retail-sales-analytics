@@ -1,0 +1,42 @@
+// Import fact_weekly_sales, dim_store, dim_department and dim_date.
+// Make a Date table from dim_date, and optionally import the store-week table
+// separately for weather/macro charts (see MODEL.md).
+// NOTE: Avoid DAX measures for customer count / order count — not in dataset.
+
+Net Sales = DIVIDE(SUM(fact_weekly_sales[weekly_sales_cents]), 100)
+
+Sales Records = COUNTROWS(fact_weekly_sales)
+
+Stores = DISTINCTCOUNT(fact_weekly_sales[store_id])
+
+Departments = DISTINCTCOUNT(fact_weekly_sales[department_id])
+
+Weeks = DISTINCTCOUNT(fact_weekly_sales[date_key])
+
+Avg Weekly Store Sales =
+DIVIDE([Net Sales], COUNTROWS(SUMMARIZE(fact_weekly_sales,
+    fact_weekly_sales[store_id],fact_weekly_sales[date_key])))
+
+Holiday Sales = CALCULATE([Net Sales],fact_weekly_sales[is_holiday]=1)
+
+Holiday Sales % = DIVIDE([Holiday Sales],[Net Sales])
+
+Nonholiday Sales = CALCULATE([Net Sales],fact_weekly_sales[is_holiday]=0)
+
+Negative Sales Records = CALCULATE([Sales Records],fact_weekly_sales[weekly_sales_cents]<0)
+
+Sales per Sq Ft (Total Period) =
+DIVIDE([Net Sales],SUMX(VALUES(dim_store[store_id]),CALCULATE(MAX(dim_store[size_sqft]))))
+
+Sales Previous Year =
+CALCULATE([Net Sales],SAMEPERIODLASTYEAR('Date'[Date]))
+
+Sales YoY % = DIVIDE([Net Sales]-[Sales Previous Year],[Sales Previous Year])
+
+Store Sales Rank = RANKX(ALLSELECTED(dim_store[store_id]),[Net Sales],,DESC,DENSE)
+
+Department Sales Rank =
+RANKX(ALLSELECTED(dim_department[department_id]),[Net Sales],,DESC,DENSE)
+
+// For a calendar-year comparison, consider that 2010 and 2012 are partial.
+// Monthly charts aggregate by the month containing each week's START date.
